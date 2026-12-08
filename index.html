@@ -5,7 +5,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#260d18">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <title>Mibuchi — стрім та замовлення</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,9 +12,7 @@
 
   <style>
     :root {
-      --bg: #170911;
       --wine: #3a1021;
-      --wine-light: #641d32;
       --gold: #e8bd79;
       --gold-soft: #f5d9a8;
       --text: #fff8f1;
@@ -228,6 +225,53 @@
       text-align: center;
     }
 
+    /* Компактна кругла кнопка музики внизу ліворуч */
+    .music-player {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 20;
+      margin: 0;
+    }
+
+    .music-toggle {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      padding: 0;
+      border: 1px solid rgba(255, 224, 177, .65);
+      border-radius: 50%;
+      color: #f5d9a8;
+      background: linear-gradient(145deg, #a34a50, #4b1b30);
+      box-shadow: 0 5px 22px rgba(0,0,0,.4), 0 0 16px rgba(232, 189, 121, .18);
+      font: 600 25px Montserrat, sans-serif;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .music-toggle:hover {
+      transform: scale(1.07);
+      box-shadow: 0 7px 25px rgba(0,0,0,.45), 0 0 20px rgba(232, 189, 121, .28);
+    }
+
+    .music-toggle:active { transform: scale(.96); }
+    .music-toggle:focus-visible { outline: 2px solid #f5d9a8; outline-offset: 3px; }
+    .music-toggle span:first-child { line-height: 1; }
+
+    /* YouTube-плеєр лишається у DOM для роботи API, але не займає місце в дизайні.
+       Автовідтворення все одно залежить від дозволів браузера. */
+    .youtube-frame {
+      position: fixed;
+      left: -1000px;
+      top: 0;
+      width: 200px;
+      height: 200px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
     .footer-note {
       margin-top: 24px;
       color: rgba(208, 185, 189, .65);
@@ -253,56 +297,7 @@
       }
       .snow { display: none; }
     }
-  
-.music-player {
-  margin: 0 0 18px;
-  padding: 15px;
-  border: 1px solid rgba(245, 217, 168, .3);
-  border-radius: 15px;
-  background: linear-gradient(135deg, #64243b, #351321);
-  box-shadow: 0 5px 20px rgba(0,0,0,.2);
-}
-
-.music-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px;
-  border: 0;
-  background: transparent;
-  color: #f5d9a8;
-  font: 600 15px Montserrat, sans-serif;
-  cursor: pointer;
-}
-
-.music-toggle span:first-child {
-  font-size: 24px;
-}
-
-.music-volume {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: #d0b9bd;
-  font-size: 11px;
-}
-
-.music-volume input {
-  width: 110px;
-  accent-color: #e8bd79;
-}
-
-#youtubePlayer {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  pointer-events: none;
-}
-</style>
+  </style>
 </head>
 
 <body>
@@ -350,21 +345,16 @@
       <div class="profile-bio">(роумер, руінер, професійний дебуст)</div>
     </section>
 
-<div class="music-player">
-  <button id="musicToggle" class="music-toggle" type="button">
-    <span id="musicIcon">♫</span>
-    <span id="musicLabel">Увімкнути музику</span>
-  </button>
+    <div class="music-player" aria-label="Керування музикою">
+      <button id="musicToggle" class="music-toggle" type="button"
+              aria-label="Увімкнути або вимкнути звук" title="Увімкнути або вимкнути музику">
+        <span id="musicIcon">♫</span>
+      </button>
+      <div class="youtube-frame" aria-hidden="true">
+        <div id="youtubePlayer"></div>
+      </div>
+    </div>
 
-  <div class="music-volume">
-    <span>Гучність</span>
-    <input id="musicVolume" type="range"
-           min="0" max="100" value="35">
-  </div>
-
-  <div id="youtubePlayer"></div>
-</div>
-    
     <a href="https://mibuchii.donatik.ua" class="button music-button" target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -393,62 +383,55 @@
 
     <div class="footer-note">❄ ЗИМОВИЙ НАСТРІЙ MIBUCHI ❄</div>
   </main>
-</body>
-  
-<script>
-  let player;
-  let isPlaying = false;
 
-  function onYouTubeIframeAPIReady() {
-    player = new YT.Player('youtubePlayer', {
-      height: '1',
-      width: '1',
-      videoId: 'EKkzbbLYPuI',
-      playerVars: {
-        autoplay: 0,
-        controls: 0,
-        loop: 1,
-        playlist: 'EKkzbbLYPuI'
-      },
-      events: {
-        onReady: function(event) {
-          event.target.setVolume(35);
+  <script>
+    let player;
+    let soundEnabled = false;
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('youtubePlayer', {
+        height: '200',
+        width: '200',
+        videoId: 'EKkzbbLYPuI',
+        playerVars: {
+          autoplay: 1,
+          controls: 0,
+          loop: 1,
+          playlist: 'EKkzbbLYPuI',
+          mute: 1,
+          playsinline: 1,
+          rel: 0
         },
-        onStateChange: function(event) {
-          if (event.data === YT.PlayerState.ENDED) {
-            player.playVideo();
+        events: {
+          onReady: function(event) {
+            event.target.mute();
+            event.target.playVideo();
+          },
+          onStateChange: function(event) {
+            if (event.data === YT.PlayerState.ENDED) {
+              player.playVideo();
+            }
           }
         }
+      });
+    }
+
+    document.getElementById('musicToggle').addEventListener('click', function() {
+      if (!player || typeof player.playVideo !== 'function') return;
+
+      if (!soundEnabled) {
+        player.unMute();
+        player.setVolume(35);
+        player.playVideo();
+        soundEnabled = true;
+        document.getElementById('musicIcon').textContent = 'Ⅱ';
+      } else {
+        player.mute();
+        soundEnabled = false;
+        document.getElementById('musicIcon').textContent = '♫';
       }
     });
-  }
-
-  document.getElementById('musicToggle').addEventListener('click', function() {
-    if (!player || !player.playVideo) return;
-
-    if (isPlaying) {
-      player.pauseVideo();
-      isPlaying = false;
-      document.getElementById('musicIcon').textContent = '♫';
-      document.getElementById('musicLabel').textContent = 'Увімкнути музику';
-    } else {
-      player.setVolume(
-        Number(document.getElementById('musicVolume').value)
-      );
-      player.playVideo();
-      isPlaying = true;
-      document.getElementById('musicIcon').textContent = 'Ⅱ';
-      document.getElementById('musicLabel').textContent = 'Вимкнути музику';
-    }
-  });
-
-  document.getElementById('musicVolume').addEventListener('input', function() {
-    if (player && player.setVolume) {
-      player.setVolume(Number(this.value));
-    }
-  });
-</script>
-
-<script src="https://www.youtube.com/iframe_api"></script>
-
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
 </html>
