@@ -253,7 +253,56 @@
       }
       .snow { display: none; }
     }
-  </style>
+  
+.music-player {
+  margin: 0 0 18px;
+  padding: 15px;
+  border: 1px solid rgba(245, 217, 168, .3);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #64243b, #351321);
+  box-shadow: 0 5px 20px rgba(0,0,0,.2);
+}
+
+.music-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #f5d9a8;
+  font: 600 15px Montserrat, sans-serif;
+  cursor: pointer;
+}
+
+.music-toggle span:first-child {
+  font-size: 24px;
+}
+
+.music-volume {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #d0b9bd;
+  font-size: 11px;
+}
+
+.music-volume input {
+  width: 110px;
+  accent-color: #e8bd79;
+}
+
+#youtubePlayer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+</style>
 </head>
 
 <body>
@@ -301,6 +350,21 @@
       <div class="profile-bio">(роумер, руінер, професійний дебуст)</div>
     </section>
 
+<div class="music-player">
+  <button id="musicToggle" class="music-toggle" type="button">
+    <span id="musicIcon">♫</span>
+    <span id="musicLabel">Увімкнути музику</span>
+  </button>
+
+  <div class="music-volume">
+    <span>Гучність</span>
+    <input id="musicVolume" type="range"
+           min="0" max="100" value="35">
+  </div>
+
+  <div id="youtubePlayer"></div>
+</div>
+    
     <a href="https://mibuchii.donatik.ua" class="button music-button" target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -330,4 +394,61 @@
     <div class="footer-note">❄ ЗИМОВИЙ НАСТРІЙ MIBUCHI ❄</div>
   </main>
 </body>
+  
+<script>
+  let player;
+  let isPlaying = false;
+
+  function onYouTubeIframeAPIReady() {
+    player = new YT.Player('youtubePlayer', {
+      height: '1',
+      width: '1',
+      videoId: 'EKkzbbLYPuI',
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        loop: 1,
+        playlist: 'EKkzbbLYPuI'
+      },
+      events: {
+        onReady: function(event) {
+          event.target.setVolume(35);
+        },
+        onStateChange: function(event) {
+          if (event.data === YT.PlayerState.ENDED) {
+            player.playVideo();
+          }
+        }
+      }
+    });
+  }
+
+  document.getElementById('musicToggle').addEventListener('click', function() {
+    if (!player || !player.playVideo) return;
+
+    if (isPlaying) {
+      player.pauseVideo();
+      isPlaying = false;
+      document.getElementById('musicIcon').textContent = '♫';
+      document.getElementById('musicLabel').textContent = 'Увімкнути музику';
+    } else {
+      player.setVolume(
+        Number(document.getElementById('musicVolume').value)
+      );
+      player.playVideo();
+      isPlaying = true;
+      document.getElementById('musicIcon').textContent = 'Ⅱ';
+      document.getElementById('musicLabel').textContent = 'Вимкнути музику';
+    }
+  });
+
+  document.getElementById('musicVolume').addEventListener('input', function() {
+    if (player && player.setVolume) {
+      player.setVolume(Number(this.value));
+    }
+  });
+</script>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
 </html>
